@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Ruta</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+
+    <header class="encabezado">
+        <nav class="menu">
+            <h2>ECORuta</h2>
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/rutas">Registro de rutas</a></li>
+                <li><a href="/reportes">Reportes ciudadanos</a></li>
+            </ul>
+        </nav>
+
+        <section class="hero">
+            <h1>Editar Ruta</h1>
+            <p>Modifica los datos de la ruta seleccionada.</p>
+        </section>
+    </header>
+
+    <main>
+        <section class="seccion">
+            <h2>Formulario de edición</h2>
+
+            <form action="/actualizar_ruta/{{ ruta['id_ruta'] }}" method="POST">
+
+                <label>Nombre de la ruta:</label><br>
+                <input type="text" name="nombre_ruta" 
+                       value="{{ ruta['nombre_ruta'] }}" required><br><br>
+
+                <label>Colonia:</label><br>
+                <input type="text" name="colonia" 
+                       value="{{ ruta['colonia'] }}" required><br><br>
+
+                <label>Horario:</label><br>
+                <input type="text" name="horario" 
+                       value="{{ ruta['horario'] }}" required><br><br>
+
+                <label>Frecuencia:</label><br>
+                <input type="text" name="frecuencia" 
+                       value="{{ ruta['frecuencia'] }}" required><br><br>
+
+                <label>Unidad asignada:</label><br>
+                <input type="text" name="unidad" 
+                       value="{{ ruta['unidad'] }}" required><br><br>
+
+                <button type="submit" class="boton-secundario">Actualizar ruta</button>
+                <a href="/rutas" class="boton-principal">Cancelar</a>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>ECORuta | Proyecto educativo — San José del Rincón 2026</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Usuario</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+  <header class="encabezado">
+    <h2>Panel Usuario</h2>
+    <nav>
+      <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h3>Rutas disponibles</h3>
+      <table>
+        <tr><th>ID</th><th>Nombre</th><th>Colonia</th><th>Horario</th></tr>
+        {% for r in rutas %}
+        <tr>
+          <td>{{ r.id_ruta }}</td>
+          <td>{{ r.nombre_ruta }}</td>
+          <td>{{ r.colonia }}</td>
+          <td>{{ r.horario }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </section>
+
+    <section>
+      <h3>Registrar reporte</h3>
+      <form method="POST" action="{{ url_for('registrar_reporte') }}">
+        <textarea name="descripcion" placeholder="Descripción del problema" required></textarea>
+        <input type="text" name="fecha_reporte" placeholder="Fecha (YYYY-MM-DD)" required>
+        <input type="text" name="colonia_afectada" placeholder="Colonia afectada" required>
+        <button type="submit">Enviar reporte</button>
+      </form>
+    </section>
+
+    <section>
+      <h3>Mis reportes</h3>
+      <table>
+        <tr><th>ID</th><th>Descripción</th><th>Colonia</th><th>Estado</th></tr>
+        {% for rep in reportes %}
+        <tr>
+          <td>{{ rep.id_reporte }}</td>
+          <td>{{ rep.descripcion }}</td>
+          <td>{{ rep.colonia_afectada }}</td>
+          <td>{{ rep.estado_reporte }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </section>
+  </main>
+</body>
+</html>

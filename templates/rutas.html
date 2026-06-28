@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECORuta | Consulta de Rutas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Leaflet CSS para el mapa -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<div class="layout">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div>
+            <div class="logo-container">
+                <div class="logo-icon">
+                    🚍
+                </div>
+                <div class="logo-texto">
+                    <h1>ECORuta</h1>
+                    <span>{% if session.get("rol") == "encargado" %}Gestión de Rutas{% else %}Consulta de Rutas{% endif %}</span>
+                </div>
+            </div>
+
+            <nav class="menu-nav">
+                <a href="/" class="menu-link">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+                <a href="/rutas" class="menu-link activo">
+                    <i class="fas fa-route"></i> Rutas
+                </a>
+                {% if session.get("rol") == "encargado" %}
+                    <a href="/reportes" class="menu-link">
+                        <i class="fas fa-chart-line"></i> Reportes
+                    </a>
+                {% elif session.get("rol") == "usuario" %}
+                    <a href="/reportes" class="menu-link">
+                        <i class="fas fa-flag"></i> Mis reportes
+                    </a>
+                {% endif %}
+
+                {% if session.get("usuario_id") %}
+                    <a href="/logout" class="menu-link">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+                    </a>
+                {% else %}
+                    <a href="/login" class="menu-link">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar sesión
+                    </a>
+                    <a href="/registro" class="menu-link">
+                        <i class="fas fa-user-plus"></i> Registrarse
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <div class="sidebar-banner">
+            <div>🗺️🚍</div>
+            <p>{% if session.get("rol") == "encargado" %}Gestión de Rutas{% else %}Consulta de Rutas{% endif %}</p>
+            <div class="linea-decorativa"></div>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenido-principal">
+        
+        <!-- HEADER TOP -->
+        <div class="header-top">
+            <div class="user-profile">
+                <div class="avatar">
+                    {% if session.get("nombre") %}
+                        {{ session.get("nombre")[0]|upper }}
+                    {% else %}
+                        👤
+                    {% endif %}
+                </div>
+                <div>
+                    <strong>{% if session.get("nombre") %}{{ session.get("nombre") }}{% else %}Visitante{% endif %}</strong>
+                    <p style="font-size: 12px; color: #64748b; margin-top: 4px;">
+                        {% if session.get("rol") == "encargado" %}Administrador
+                        {% elif session.get("rol") == "chofer" %}Chofer
+                        {% elif session.get("rol") == "usuario" %}Usuario
+                        {% else %}Sin sesión{% endif %}
+                    </p>
+                </div>
+                {% if session.get("usuario_id") %}
+                    <a href="/logout" class="btn-salir">
+                        <i class="fas fa-sign-out-alt"></i> Salir
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- BANNER DE RUTAS -->
+        <div class="card-blanca">
+            <div class="banner-principal">
+                <div class="banner-info">
+                    <div class="subtitulo-banner">
+                        <i class="fas fa-route"></i> {% if session.get("rol") == "encargado" %}Sistema de Gestión{% else %}Consulta de Rutas{% endif %}
+                    </div>
+                    <div class="titulo-banner">
+                        Rutas de Recolección
+                    </div>
+                    <div class="texto-banner">
+                        {% if session.get("rol") == "encargado" %}Gestiona y consulta las rutas disponibles{% else %}Consulta las rutas disponibles{% endif %}
+                    </div>
+                    <div class="descripcion-banner">
+                        Conoce los horarios, colonias y unidades asignadas 
+                        para el servicio de recolección en <strong>San José del Rincón</strong>.
+                    </div>
+                </div>
+                <div class="banner-imagen">
+                    <div style="font-size: 100px;">🗺️🚍</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAPA DE RUTAS -->
+        <div class="card-blanca">
+            <div class="titulo-seccion">
+                🗺️ Mapa de Rutas - San José del Rincón
+                <div class="linea-card azul"></div>
+            </div>
+            <p style="margin-bottom: 20px; color: #64748b;">
+                <i class="fas fa-map-marker-alt" style="color: #eab308;"></i> 
+                Visualiza la ubicación de nuestras rutas de recolección
+            </p>
+            <div id="mapaRutas" style="height: 400px; width: 100%; border-radius: 20px; overflow: hidden; z-index: 1;"></div>
+        </div>
+
+        <!-- FORMULARIO REGISTRAR RUTA (SOLO ENCARGADO) -->
+        {% if session.get("rol") == "encargado" %}
+        <div class="card-blanca">
+            <div class="titulo-seccion">
+                <i class="fas fa-plus-circle" style="color: #16a34a;"></i> Registrar nueva ruta
+                <div class="linea-card verde"></div>
+            </div>
+            
+            <form action="/registrar_ruta" method="POST" class="formulario-premium">
+                <div class="form-seccion">
+                    <div class="form-titulo-seccion"><i class="fas fa-info-circle"></i> Datos de la ruta</div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                        <div>
+                            <label class="form-label">Nombre de la ruta:</label>
+                            <input type="text" name="nombre_ruta" class="form-input" placeholder="Ej: Ruta Centro" required>
+                        </div>
+                        
+                        <div>
+                            <label class="form-label">Colonia:</label>
+                            <input type="text" name="colonia" class="form-input" placeholder="Colonia a cubrir" required>
+                        </div>
+                        
+                        <div>
+                            <label class="form-label">Horario:</label>
+                            <input type="text" name="horario" class="form-input" placeholder="Ej: 8:00 - 14:00" required>
+                        </div>
+                        
+                        <div>
+                            <label class="form-label">Frecuencia:</label>
+                            <input type="text" name="frecuencia" class="form-input" placeholder="Ej: Lunes y Jueves" required>
+                        </div>
+                        
+                        <div>
+                            <label class="form-label">Unidad asignada:</label>
+                            <input type="text" name="unidad" class="form-input" placeholder="Ej: ECO-01" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="premium-footer">
+                    <button type="submit" class="btn-premium">
+                        <i class="fas fa-save"></i> Registrar ruta
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- TABLA DE RUTAS REGISTRADAS -->
+        <div class="card-blanca">
+            <div class="titulo-seccion">
+                <i class="fas fa-table"></i> Rutas registradas
+                <div class="linea-card amarillo"></div>
+            </div>
+
+            <div class="tabla-responsive">
+                <table class="tabla-premium">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Colonia</th>
+                            <th>Horario</th>
+                            <th>Frecuencia</th>
+                            <th>Unidad</th>
+                            <!-- SOLO ENCARGADOS VEN LA COLUMNA DE ACCIONES -->
+                            {% if session.get("rol") == "encargado" %}
+                                <th>Acciones</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ruta in rutas %}
+                        <tr>
+                            <td><strong>{{ ruta.id_ruta }}</strong></td>
+                            <td>{{ ruta.nombre_ruta }}</td>
+                            <td>{{ ruta.colonia }}</td>
+                            <td>{{ ruta.horario }}</td>
+                            <td>{{ ruta.frecuencia }}</td>
+                            <td>{{ ruta.unidad }}</td>
+                            <!-- SOLO ENCARGADOS VEN LOS BOTONES DE ACCIONES -->
+                            {% if session.get("rol") == "encargado" %}
+                            <td class="acciones-tabla">
+                                <a href="/editar_ruta/{{ ruta.id_ruta }}" class="btn-mini editar">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                                <a href="/eliminar_ruta/{{ ruta.id_ruta }}" class="btn-mini eliminar" onclick="return confirm('¿Eliminar esta ruta?')">
+                                    <i class="fas fa-trash"></i> Eliminar
+                                </a>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- MENSAJE PARA USUARIOS NORMALES -->
+            {% if rutas|length == 0 %}
+            <div class="mensaje-vacio">
+                <div class="mensaje-icono">🚍</div>
+                <h3>No hay rutas registradas</h3>
+                <p>{% if session.get("rol") == "encargado" %}Comienza agregando tu primera ruta de recolección{% else %}Pronto habrá rutas disponibles{% endif %}</p>
+            </div>
+            {% endif %}
+            
+            <div class="footer-tabla" style="text-align: center; margin-top: 20px;">
+                <a href="/" class="btn-mini" style="background: #e2e8f0; color: #475569;">
+                    <i class="fas fa-arrow-left"></i> Volver al inicio
+                </a>
+            </div>
+        </div>
+
+        <!-- FRASE FINAL -->
+        <div class="card-blanca" style="text-align: center;">
+            <div class="proyecto-3r">
+                <div class="titulo-3r">
+                    🚍 ♻️ Rutas eficientes · Recolección oportuna · Comunidad limpia
+                </div>
+                <div class="frase-final">
+                    "Una buena planificación de rutas mejora la calidad de vida"
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // Esperar a que la página cargue completamente
+    document.addEventListener('DOMContentLoaded', function() {
+        // Crear mapa en la página de rutas
+        var mapContainer = document.getElementById('mapaRutas');
+        if (mapContainer) {
+            // Crear mapa centrado en San José del Rincón
+            var mapaRutas = L.map('mapaRutas').setView([19.6547, -100.1530], 13);
+            
+            // Cargar mapa base de OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }).addTo(mapaRutas);
+            
+            // Marcador principal
+            var marker = L.marker([19.6547, -100.1530]).addTo(mapaRutas);
+            marker.bindPopup(`
+                <div style="text-align: center; padding: 10px;">
+                    <h3 style="color: #16a34a; margin: 0 0 5px 0;">🚍 ECORuta</h3>
+                    <p style="margin: 0;"><strong>San José del Rincón</strong></p>
+                    <p style="margin: 0;">Centro de Operaciones</p>
+                </div>
+            `);
+            
+            // Agregar un círculo de cobertura principal
+            L.circle([19.6547, -100.1530], {
+                color: '#16a34a',
+                fillColor: '#4caf50',
+                fillOpacity: 0.1,
+                radius: 3000
+            }).addTo(mapaRutas);
+            
+            // Control de escala
+            L.control.scale().addTo(mapaRutas);
+        }
+    });
+</script>
+
+<style>
+    /* Estilos adicionales */
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 13px;
+    }
+    
+    .tabla-premium {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .tabla-premium thead {
+        background: #f8fafc;
+    }
+    
+    .tabla-premium th {
+        padding: 16px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 800;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .tabla-premium td {
+        padding: 16px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 13px;
+        color: #334155;
+    }
+    
+    .tabla-premium tbody tr:hover {
+        background: #fafcff;
+    }
+    
+    .btn-mini {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .btn-mini:hover {
+        transform: translateY(-2px);
+    }
+    
+    .btn-mini.editar {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+    
+    .btn-mini.eliminar {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    
+    .acciones-tabla {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .mensaje-vacio {
+        text-align: center;
+        padding: 50px 20px;
+    }
+    
+    .mensaje-icono {
+        font-size: 60px;
+        margin-bottom: 15px;
+    }
+    
+    .footer-tabla {
+        margin-top: 25px;
+        padding-top: 18px;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    @media (max-width: 768px) {
+        .acciones-tabla {
+            flex-direction: column;
+        }
+        .tabla-premium th,
+        .tabla-premium td {
+            padding: 10px;
+            font-size: 11px;
+        }
+    }
+</style>
+
+</body>
+</html>

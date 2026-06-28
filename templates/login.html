@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>ECORuta - Iniciar Sesión</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Contenedor principal - estilo premium */
+        .login-container {
+            max-width: 460px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header verde - como el sidebar */
+        .login-header {
+            background: linear-gradient(135deg, #0a2e1a 0%, #1a5f2a 100%);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .login-header::before {
+            content: "🌱";
+            font-size: 100px;
+            position: absolute;
+            bottom: -30px;
+            right: 10px;
+            opacity: 0.1;
+        }
+
+        .login-header::after {
+            content: "🚛";
+            font-size: 80px;
+            position: absolute;
+            top: -20px;
+            left: 10px;
+            opacity: 0.1;
+        }
+
+        .logo-icon {
+            font-size: 55px;
+            margin-bottom: 12px;
+        }
+
+        .login-header h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .login-header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+        }
+
+        /* Cuerpo del login */
+        .login-body {
+            padding: 35px 30px;
+        }
+
+        /* Formulario */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .form-group label i {
+            width: 20px;
+            color: #2e7d32;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            background: #fafcff;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 3px rgba(46,125,50,0.1);
+            background: white;
+        }
+
+        .form-group input::placeholder {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* Botón principal */
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46,125,50,0.3);
+        }
+
+        /* Divisor */
+        .divider {
+            text-align: center;
+            margin: 28px 0 20px;
+            position: relative;
+        }
+
+        .divider::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 15px;
+            position: relative;
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Acceso administrador */
+        .admin-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .admin-title {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .admin-title h3 {
+            color: #f57c00;
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .admin-card input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            margin-bottom: 12px;
+        }
+
+        .admin-card input:focus {
+            outline: none;
+            border-color: #f57c00;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            background: linear-gradient(135deg, #f57c00, #ef6c00);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245,124,0,0.3);
+        }
+
+        /* Registro link */
+        .register-link {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .register-link p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .register-link a {
+            color: #2e7d32;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <!-- Header verde estilo sidebar -->
+    <div class="login-header">
+        <div class="logo-icon">🌱🚛</div>
+        <h1>ECORuta</h1>
+        <p>Gestión de Rutas de Recolección</p>
+    </div>
+
+    <!-- Cuerpo -->
+    <div class="login-body">
+        <!-- Login normal -->
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Correo Electrónico</label>
+                <input type="email" name="correo" placeholder="tu@email.com" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Contraseña</label>
+                <input type="password" name="contrasena" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-leaf"></i> Iniciar Sesión
+            </button>
+        </form>
+
+        <!-- Divisor -->
+        <div class="divider">
+            <span>🔐 Acceso exclusivo</span>
+        </div>
+
+        <!-- Acceso Administrador -->
+        <div class="admin-card">
+            <div class="admin-title">
+                <h3><i class="fas fa-crown"></i> Acceso Administrador</h3>
+            </div>
+            <form method="POST" action="{{ url_for('login_admin') }}">
+                <input type="password" name="contrasena_admin" placeholder="Contraseña de administrador" required>
+                <button type="submit" class="btn-secondary">
+                    <i class="fas fa-key"></i> Entrar como Admin
+                </button>
+            </form>
+        </div>
+
+        <!-- Registro -->
+        <div class="register-link">
+            <p>¿No tienes cuenta? <a href="{{ url_for('registro') }}">📝 Regístrate aquí</a></p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

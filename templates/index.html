@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECORuta | Sistema de Gestión de Rutas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Leaflet CSS para el mapa -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<div class="layout">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div>
+            <div class="logo-container">
+                <div class="logo-icon">
+                    🌱
+                </div>
+                <div class="logo-texto">
+                    <h1>ECORuta</h1>
+                    <span>Gestión Ecológica</span>
+                </div>
+            </div>
+
+            <nav class="menu-nav">
+                <a href="/" class="menu-link activo">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+                <a href="#presentacion" class="menu-link">
+                    <i class="fas fa-info-circle"></i> Presentación
+                </a>
+                <a href="#mapa" class="menu-link">
+                    <i class="fas fa-map-marker-alt"></i> Ubicación
+                </a>
+                <a href="#servicios" class="menu-link">
+                    <i class="fas fa-leaf"></i> Servicios
+                </a>
+
+                {% if session.get("rol") == "encargado" %}
+                    <a href="/rutas" class="menu-link">
+                        <i class="fas fa-route"></i> Gestión de rutas
+                    </a>
+                    <a href="/reportes" class="menu-link">
+                        <i class="fas fa-chart-line"></i> Todos los reportes
+                    </a>
+                {% elif session.get("rol") == "chofer" %}
+                    <a href="/chofer" class="menu-link">
+                        <i class="fas fa-truck"></i> Mi panel
+                    </a>
+                {% elif session.get("rol") == "usuario" %}
+                    <a href="/rutas" class="menu-link">
+                        <i class="fas fa-map"></i> Consulta de rutas
+                    </a>
+                    <a href="/reportes" class="menu-link">
+                        <i class="fas fa-flag"></i> Mis reportes
+                    </a>
+                {% endif %}
+
+                {% if session.get("usuario_id") %}
+                    <a href="/logout" class="menu-link">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+                    </a>
+                {% else %}
+                    <a href="/login" class="menu-link">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar sesión
+                    </a>
+                    <a href="/registro" class="menu-link">
+                        <i class="fas fa-user-plus"></i> Registrarse
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <div class="sidebar-banner">
+            <div>🌿🚍</div>
+            <p>Transporte <br>Ecológico</p>
+            <div class="linea-decorativa"></div>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenido-principal">
+        
+        <!-- HEADER TOP -->
+        <div class="header-top">
+            <div class="user-profile">
+                <div class="avatar">
+                    {% if session.get("nombre") %}
+                        {{ session.get("nombre")[0]|upper }}
+                    {% else %}
+                        👤
+                    {% endif %}
+                </div>
+                <div>
+                    <strong>{% if session.get("nombre") %}{{ session.get("nombre") }}{% else %}Visitante{% endif %}</strong>
+                    <p style="font-size: 12px; color: #64748b; margin-top: 4px;">
+                        {% if session.get("rol") == "encargado" %}Administrador
+                        {% elif session.get("rol") == "chofer" %}Chofer
+                        {% elif session.get("rol") == "usuario" %}Usuario
+                        {% else %}Sin sesión{% endif %}
+                    </p>
+                </div>
+                {% if session.get("usuario_id") %}
+                    <a href="/logout" class="btn-salir">
+                        <i class="fas fa-sign-out-alt"></i> Salir
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- BANNER PRINCIPAL -->
+        <div class="card-blanca">
+            <div class="banner-principal">
+                <div class="banner-info">
+                    <div class="subtitulo-banner">
+                        <i class="fas fa-leaf"></i> Sistema de Gestión
+                    </div>
+                    <div class="titulo-banner">
+                        ECORuta
+                    </div>
+                    <div class="texto-banner">
+                        Rutas de Recolección
+                    </div>
+                    <div class="descripcion-banner">
+                        Optimiza las rutas y horarios del servicio de recolección 
+                        de residuos sólidos en <strong>San José del Rincón</strong>.
+                    </div>
+                    <a href="/rutas" class="btn-accion btn-verde" style="display: inline-flex; margin-top: 25px;">
+                        <i class="fas fa-arrow-right"></i> Entrar al sistema
+                    </a>
+                </div>
+                <div class="banner-imagen">
+                    <div style="font-size: 120px;">🌱🚍</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRESENTACIÓN -->
+        <div id="presentacion" class="card-blanca">
+            <div class="titulo-seccion">
+                📖 Presentación del sistema
+                <div class="linea-card azul"></div>
+            </div>
+            <p style="margin-bottom: 15px; line-height: 1.8;">
+                ECORuta es un sistema digital diseñado para mejorar la organización 
+                del servicio de recolección de residuos sólidos en el municipio de 
+                <strong>San José del Rincón</strong>.
+            </p>
+            <p style="line-height: 1.8;">
+                Este sistema permite registrar, consultar y administrar las rutas, 
+                horarios y unidades del servicio de recolección de manera clara, 
+                ordenada y accesible para la comunidad.
+            </p>
+        </div>
+
+        <!-- OBJETIVO -->
+        <div class="card-blanca">
+            <div class="titulo-seccion">
+                🎯 Objetivo del sistema
+                <div class="linea-card verde"></div>
+            </div>
+            <p style="line-height: 1.8;">
+                Implementar una interfaz web que permita gestionar eficientemente 
+                las rutas de recolección, integrando una base de datos que almacene 
+                la información de forma permanente y confiable.
+            </p>
+        </div>
+
+        <!-- MAPA INTERACTIVO -->
+        <div id="mapa" class="card-blanca">
+            <div class="titulo-seccion">
+                🗺️ Ubicación - San José del Rincón
+                <div class="linea-card azul"></div>
+            </div>
+            <p style="margin-bottom: 20px; color: #64748b;">
+                <i class="fas fa-map-marker-alt" style="color: #eab308;"></i> 
+                Coordenadas: 19.6547, -100.1530
+            </p>
+            <div id="map" style="height: 450px; width: 100%; border-radius: 20px; overflow: hidden; z-index: 1;"></div>
+            <div style="margin-top: 20px; padding: 15px; background: #f0fdf4; border-radius: 15px; text-align: center;">
+                <p><strong>📍 San José del Rincón, Estado de México</strong></p>
+                <p>Nuestra zona de cobertura para el servicio de recolección de residuos sólidos</p>
+            </div>
+        </div>
+
+        <!-- SERVICIOS -->
+        <div id="servicios">
+            <div class="card-blanca">
+                <div class="titulo-seccion">
+                    🌟 Servicios del sistema
+                    <div class="linea-card amarillo"></div>
+                </div>
+                
+                <div class="servicios-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin-top: 20px;">
+                    
+                    <div class="servicio-card" style="background: white; border-radius: 20px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.3s;">
+                        <div style="font-size: 40px; margin-bottom: 15px;">🚍</div>
+                        <h3 style="color: #2563eb; margin-bottom: 12px;">Consulta de rutas</h3>
+                        <p style="color: #64748b; line-height: 1.6;">
+                            Permite visualizar las rutas de recolección registradas 
+                            en el sistema con sus horarios y colonias asignadas.
+                        </p>
+                    </div>
+                    
+                    <div class="servicio-card" style="background: white; border-radius: 20px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.3s;">
+                        <div style="font-size: 40px; margin-bottom: 15px;">📝</div>
+                        <h3 style="color: #16a34a; margin-bottom: 12px;">Registro de rutas</h3>
+                        <p style="color: #64748b; line-height: 1.6;">
+                            {% if session.get("rol") == "encargado" %}
+                                Facilita la captura de nuevas rutas con datos como 
+                                colonia, horario, frecuencia y unidad asignada.
+                            {% else %}
+                                <i class="fas fa-lock"></i> Solo disponible para encargados.
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="servicio-card" style="background: white; border-radius: 20px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.3s;">
+                        <div style="font-size: 40px; margin-bottom: 15px;">📊</div>
+                        <h3 style="color: #eab308; margin-bottom: 12px;">Reportes ciudadanos</h3>
+                        <p style="color: #64748b; line-height: 1.6;">
+                            {% if session.get("rol") == "usuario" %}
+                                Permite a la comunidad reportar acumulación de basura 
+                                o incidencias en el servicio de recolección.
+                            {% elif session.get("rol") == "encargado" %}
+                                Permite al encargado revisar y actualizar el estado 
+                                de los reportes ciudadanos.
+                            {% elif session.get("rol") == "chofer" %}
+                                Consulta tus rutas y unidades desde tu panel.
+                            {% else %}
+                                <i class="fas fa-lock"></i> Inicia sesión para acceder a esta función.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- IMPORTANCIA -->
+        <div class="card-blanca">
+            <div class="titulo-seccion">
+                💚 Importancia del proyecto
+                <div class="linea-card azul"></div>
+            </div>
+            <p style="margin-bottom: 25px; line-height: 1.8;">
+                ECORuta contribuye a reducir la acumulación de residuos en espacios 
+                públicos, mejorando la salud comunitaria, el medio ambiente y la 
+                imagen del municipio de <strong>San José del Rincón</strong>.
+            </p>
+            <a href="/rutas" class="btn-accion btn-azul" style="display: inline-flex;">
+                <i class="fas fa-route"></i> Ir al registro de rutas
+            </a>
+        </div>
+
+        <!-- FRASE FINAL -->
+        <div class="card-blanca" style="text-align: center;">
+            <div class="proyecto-3r">
+                <div class="titulo-3r">
+                    🌱 ♻️ Reducir · Reciclar · Reutilizar
+                </div>
+                <div class="frase-final">
+                    "Cuidar el ambiente es responsabilidad de todos"
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // Esperar a que la página cargue completamente
+    document.addEventListener('DOMContentLoaded', function() {
+        // Verificar que el div del mapa existe
+        var mapContainer = document.getElementById('map');
+        if (mapContainer) {
+            // Crear mapa centrado en San José del Rincón
+            var mapa = L.map('map').setView([19.6547, -100.1530], 14);
+            
+            // Cargar mapa base de OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }).addTo(mapa);
+            
+            // Marcador principal
+            var marker = L.marker([19.6547, -100.1530]).addTo(mapa);
+            
+            // Popup con información
+            marker.bindPopup(`
+                <div style="text-align: center; padding: 10px;">
+                    <h3 style="color: #16a34a; margin: 0 0 5px 0;">🌱 ECORuta</h3>
+                    <p style="margin: 0;"><strong>San José del Rincón</strong></p>
+                    <p style="margin: 0;">Estado de México</p>
+                    <p style="margin: 5px 0 0 0;">⭐ ¡Recolección Ecológica!</p>
+                </div>
+            `).openPopup();
+            
+            // Agregar un círculo de cobertura
+            L.circle([19.6547, -100.1530], {
+                color: '#16a34a',
+                fillColor: '#4caf50',
+                fillOpacity: 0.1,
+                radius: 2000
+            }).addTo(mapa);
+            
+            // Control de escala
+            L.control.scale().addTo(mapa);
+        }
+    });
+</script>
+
+</body>
+</html>

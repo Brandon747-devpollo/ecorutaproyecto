@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reportes Ciudadanos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+
+    <header class="encabezado">
+        <nav class="menu">
+            <h2>ECORuta</h2>
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/rutas">Rutas</a></li>
+                <li><a href="/reportes">Reportes</a></li>
+                {% if session.get("usuario_id") %}
+                    <li><a href="/logout">Cerrar sesión</a></li>
+                {% else %}
+                    <li><a href="/login">Iniciar sesión</a></li>
+                    <li><a href="/registro">Registrarse</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <section class="hero">
+            <h1>Reportes Ciudadanos</h1>
+            <p>Registra incidencias o consulta el estado de los reportes.</p>
+        </section>
+    </header>
+
+    <main>
+        <!-- SOLO USUARIO PUEDE CREAR REPORTES -->
+        {% if session.get("rol") == "usuario" %}
+        <section class="seccion">
+            <h2>Nuevo reporte</h2>
+            <form action="/registrar_reporte" method="POST">
+                <label>Descripción del problema:</label><br>
+                <textarea name="descripcion" rows="4" required></textarea><br><br>
+
+                <label>Fecha del reporte:</label><br>
+                <input type="date" name="fecha_reporte" required><br><br>
+
+                <label>Colonia afectada:</label><br>
+                <input type="text" name="colonia_afectada" required><br><br>
+
+                <button type="submit" class="boton-secundario">Enviar reporte</button>
+            </form>
+        </section>
+        {% endif %}
+
+        <!-- LISTADO DE REPORTES -->
+        <section class="tarjetas-contenedor">
+            <h2>Reportes registrados</h2>
+            <table class="tabla-datos">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Descripción</th>
+                        <th>Fecha</th>
+                        <th>Colonia afectada</th>
+                        <th>Estado</th>
+                        {% if session.get("rol") == "encargado" %}
+                            <th>Acciones</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reporte in reportes %}
+                    <tr>
+                        <td>{{ reporte["id_reporte"] }}</td>
+                        <td>{{ reporte["descripcion"] }}</td>
+                        <td>{{ reporte["fecha_reporte"] }}</td>
+                        <td>{{ reporte["colonia_afectada"] }}</td>
+                        <td>{{ reporte["estado_reporte"] }}</td>
+
+                        {% if session.get("rol") == "encargado" %}
+                        <td>
+                            <form action="/actualizar_estado/{{ reporte['id_reporte'] }}" method="POST">
+                                <select name="estado_reporte">
+                                    <option value="Pendiente">Pendiente</option>
+                                    <option value="Atendido">Atendido</option>
+                                    <option value="Cancelado">Cancelado</option>
+                                </select>
+                                <button type="submit">Actualizar</button>
+                            </form>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <br>
+            <a href="/">Volver al inicio</a>
+        </section>
+    </main>
+
+    <footer>
+        <p>ECORuta | Proyecto educativo — San José del Rincón 2026</p>
+    </footer>
+
+</body>
+</html>

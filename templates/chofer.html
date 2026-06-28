@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>ECORuta - Panel Chofer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div>
+            <div class="logo-container">
+                <div class="logo-icon">🚍</div>
+                <div class="logo-texto">
+                    <h1>ECORuta</h1>
+                    <span>Panel Chofer</span>
+                </div>
+            </div>
+            <nav class="menu-nav">
+                <a href="/chofer" class="menu-link activo"><i class="fas fa-tachometer-alt"></i> Mi Panel</a>
+                <a href="/" class="menu-link"><i class="fas fa-home"></i> Inicio</a>
+                <a href="/logout" class="menu-link"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+            </nav>
+        </div>
+        <div class="sidebar-banner">
+            <div>👨‍✈️</div>
+            <p>{{ nombre }}</p>
+            <div class="linea-decorativa"></div>
+        </div>
+    </aside>
+
+    <main class="contenido-principal">
+        <div class="header-top">
+            <div class="user-profile">
+                <div class="avatar">{{ nombre[0]|upper if nombre else 'C' }}</div>
+                <div><strong>{{ nombre }}</strong><p style="font-size:12px">Chofer</p></div>
+                <a href="/logout" class="btn-salir"><i class="fas fa-sign-out-alt"></i> Salir</a>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div class="card-blanca" style="text-align: center;">
+                <div style="font-size: 40px; color: #2563eb;">🚍</div>
+                <h3>{{ rutas_asignadas|length }}</h3>
+                <p>Rutas Asignadas</p>
+            </div>
+            <div class="card-blanca" style="text-align: center;">
+                <div style="font-size: 40px; color: #16a34a;">🌿</div>
+                <h3>{{ rutas_disponibles|length }}</h3>
+                <p>Rutas Disponibles</p>
+            </div>
+        </div>
+
+        <!-- Rutas Asignadas -->
+        <div class="card-blanca">
+            <div class="titulo-seccion">
+                <i class="fas fa-check-circle" style="color: #16a34a;"></i> Mis Rutas Asignadas
+                <div class="linea-card verde"></div>
+            </div>
+            {% if rutas_asignadas %}
+            <table class="tabla-premium">
+                <thead>
+                    <tr><th>Ruta</th><th>Colonia</th><th>Horario</th><th>Frecuencia</th><th>Unidad</th></tr>
+                </thead>
+                <tbody>
+                    {% for ruta in rutas_asignadas %}
+                    <tr>
+                        <td><strong>{{ ruta.nombre_ruta }}</strong></td>
+                        <td>{{ ruta.colonia }}</td>
+                        <td>{{ ruta.horario }}</td>
+                        <td>{{ ruta.frecuencia }}</td>
+                        <td>{{ ruta.unidad }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; padding: 40px;">No tienes rutas asignadas aún</p>
+            {% endif %}
+        </div>
+
+        <!-- Rutas Disponibles -->
+        <div class="card-blanca">
+            <div class="titulo-seccion">
+                <i class="fas fa-plus-circle" style="color: #eab308;"></i> Solicitar Ruta
+                <div class="linea-card amarillo"></div>
+            </div>
+            {% if rutas_disponibles %}
+            <table class="tabla-premium">
+                <thead>
+                    <tr><th>Ruta</th><th>Colonia</th><th>Horario</th><th>Frecuencia</th><th>Acción</th></tr>
+                </thead>
+                <tbody>
+                    {% for ruta in rutas_disponibles %}
+                    <tr>
+                        <td><strong>{{ ruta.nombre_ruta }}</strong></td>
+                        <td>{{ ruta.colonia }}</td>
+                        <td>{{ ruta.horario }}</td>
+                        <td>{{ ruta.frecuencia }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('solicitar_ruta') }}">
+                                <input type="hidden" name="id_ruta" value="{{ ruta.id_ruta }}">
+                                <button type="submit" class="btn-mini editar"><i class="fas fa-check"></i> Solicitar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; padding: 40px;">No hay rutas disponibles</p>
+            {% endif %}
+        </div>
+    </main>
+</div>
+
+<style>
+    .tabla-premium { width: 100%; border-collapse: collapse; }
+    .tabla-premium th, .tabla-premium td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .tabla-premium th { background: #f8fafc; font-weight: 800; }
+    .btn-mini { padding: 6px 12px; border-radius: 8px; border: none; cursor: pointer; }
+    .btn-mini.editar { background: #eff6ff; color: #2563eb; }
+    .btn-mini.editar:hover { transform: scale(1.05); }
+</style>
+
+</body>
+</html>
